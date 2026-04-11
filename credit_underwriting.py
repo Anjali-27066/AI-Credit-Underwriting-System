@@ -63,6 +63,7 @@ if "user_data" not in st.session_state:
 
 pages = ["Personal Information", "Loan Details", "Upload Documents", "Final Decision"]
 page = pages[st.session_state.current_page]
+
 # --- Sidebar Chatbot Header ---
 st.sidebar.markdown("## 🤖 AI Financial Chatbot")
 
@@ -146,11 +147,9 @@ if st.session_state["last_topic"] == "loan":
         selected_loan = st.selectbox("Select a Loan Type:", list(loan_types.keys()))
 
         if st.button("🔍 Get Loan Details"):
-            # Add loan details as a bot message
             st.session_state["chat_messages"].append({"role": "bot", "content": loan_types[selected_loan]})
-            st.session_state["last_topic"] = None  # Reset topic after selection
+            st.session_state["last_topic"] = None
             st.rerun()
-
 
 # --- User Input Field ---
 user_input = st.sidebar.text_input("💬 Type your question:", value=st.session_state["user_input"], key="chat_input")
@@ -249,7 +248,7 @@ elif page == "Loan Details":
     if st.button("⬅ Previous", key="back1"):
         st.session_state.current_page = 0
 
-# Upload Documents Page (Enhanced)
+# Upload Documents Page
 elif page == "Upload Documents":
     st.subheader("Upload Documents")
 
@@ -271,78 +270,47 @@ elif page == "Upload Documents":
         try:
             text = extract_text_from_file(pan)
             st.session_state.user_data["pan_text"] = text
-            st.success("✅ PAN card text extracted.")
+            st.success("✅ PAN text extracted.")
             with st.expander("View Extracted PAN Text"):
                 st.text(text)
         except Exception as e:
-            st.warning(f"Error extracting PAN card text: {e}")
+            st.warning(f"Error extracting PAN text: {e}")
 
-    # Salary Slip Upload
-    salary = st.file_uploader("Upload Salary Slip (Image or PDF)", type=['png', 'jpg', 'jpeg', 'pdf'])
-    if salary:
-        try:
-            text = extract_text_from_file(salary)
-            st.session_state.user_data["salary_text"] = text
-            st.success("✅ Salary slip text extracted.")
-            with st.expander("View Extracted Salary Slip Text"):
-                st.text(text)
-        except Exception as e:
-            st.warning(f"Error extracting salary slip text: {e}")
+    if st.button("Next ➡", key="final_step"):
+        st.session_state.current_page = 3
 
     if st.button("⬅ Previous", key="back2"):
         st.session_state.current_page = 1
-    if st.button("Next ➡", key="to_final"):
-        st.session_state.current_page = 3
 
 # Final Decision Page
 elif page == "Final Decision":
     st.subheader("Final Decision")
-    try:
-        input_df = pd.DataFrame([st.session_state.user_data])
-        input_df = pd.get_dummies(input_df, columns=["gender", "marital_status", "employee_status", "residence_type", "loan_purpose", "loan_type"], drop_first=True)
+
+    if st.session_state.user_data:
+
+        df = pd.DataFrame([st.session_state.user_data])
+
         for col in model.feature_names_in_:
-            if col not in input_df.columns:
-                input_df[col] = 0
-        input_df = input_df[model.feature_names_in_]
+            if col not in df.columns:
+                df[col] = 0
 
-        pred = model.predict(input_df)[0]
-        proba = model.predict_proba(input_df)[0][1]
+        prediction = model.predict(df)[0]
+        proba = model.predict_proba(df)[0][1]
 
-        extracted_text = st.session_state.user_data.get("aadhar_text", "").lower().replace(" ", "")
-        applicant_name = st.session_state.user_data.get("name", "").lower().replace(" ", "")
+        if prediction == 1:
+            st.success(f"🎉 Loan Approved with confidence {proba*100:.2f}%")
+            decision = "Approved"
+        else:
+            st.error(f"❌ Loan Rejected (Approval chance: {proba*100:.2f}%)")
+            decision = "Rejected"
 
-        if applicant_name not in extracted_text:
-            st.error("❌ Applicant name not found in uploaded Aadhar document.")
-            st.stop()
+        if st.button("📧 Send Email Decision"):
+            send_decision_email(
+                st.session_state.user_data["email"],
+                st.session_state.user_data["name"],
+                decision,
+                f"Confidence Score: {proba*100:.2f}%"
+            )
 
-        if st.button("Submit Application"):
-            if pred == 1:
-                approval_id = "LN-" + uuid.uuid4().hex[:8].upper()
-                st.session_state.user_data["approval_id"] = approval_id
-                st.success("Loan Approved ✅")
-                st.markdown(f"### 🔑 Approval ID: `{approval_id}`")
-
-                send_decision_email(
-                    st.session_state.user_data.get("email", ""),
-                    st.session_state.user_data.get("name", ""),
-                    decision="approved",
-                    details={"approval_id": approval_id}
-                )
-            else:
-                st.error("Loan Rejected ❌")
-                st.markdown("#### Tips to Improve Approval Chances")
-                st.markdown("""
-                - Improve your CIBIL score above 700.
-                - Keep loan amount relative to your income lower.
-                - Close or reduce other active loans.
-                - Ensure consistent employment or income proof.
-                """)
-                send_decision_email(
-                    st.session_state.user_data.get("email", ""),
-                    st.session_state.user_data.get("name", ""),
-                    decision="rejected",
-                    details={"reason": "CIBIL score too low or high income-to-loan ratio."}
-                )
-
-    except Exception as e:
-        st.error(f"Prediction error: {e}")
+    if st.button("⬅ Previous", key="back3"):
+        st.session_state.current_page = 2
