@@ -1,5 +1,12 @@
 streamlit
 pandas
+numpy
 pillow
 pytesseract
 pdf2image
+joblib
+scikit-learn
+langchain-community
+langgraph
+faiss-cpu
+sentence-transformers
