@@ -1,60 +1,112 @@
-## AI Credit Underwriting System
-This Streamlit-based web application simulates an AI-powered Credit Underwriting System for evaluating loan applications. It allows users to input personal and financial details, upload documents for OCR processing, and receive instant loan approval decisions using rule-based predictions.
+# AI Credit Underwriting System
+
+An AI-powered credit underwriting application built with Python and Streamlit to evaluate loan applications using machine learning, document verification, and automated decision workflows.
+
+## Overview
+
+The system collects applicant and loan information, extracts details from uploaded documents using OCR, evaluates credit risk using a machine learning model, and generates an underwriting decision. It also includes a loan policy chatbot powered by Retrieval-Augmented Generation (RAG).
 
 ## Features
-🔹 Multi-Step Loan Application Process
-Personal Information: Collects basic applicant data like name, email, income, etc.
-Loan Details: Captures CIBIL score, loan amount, interest, employment details.
-Document Uploads: Supports PDF/image uploads (Aadhar, PAN, Salary Slip) and extracts data using OCR.
-Final Decision: Uses custom underwriting logic to approve/reject loans with simulated email feedback.
 
-## Embedded Chatbot
-A sidebar chatbot that answers queries about:
-Loan types
-EMI calculations
-Credit scores
-Financial advice
+- **Loan Application:** Collect applicant details, income, employment information, CIBIL score, loan amount, and loan tenure.
+- **Document Processing:** Extract text from uploaded PDF and image documents using Tesseract OCR.
+- **Document Verification:** Compare extracted information against applicant-provided details and flag mismatches for review.
+- **Credit Risk Prediction:** Use a trained Gradient Boosting model to predict credit risk.
+- **Automated Decision Workflow:** Process verification, risk assessment, and decision stages using LangGraph.
+- **Loan Policy Chatbot:** Retrieve relevant loan policy information using embeddings and FAISS vector search.
+- **EMI Calculator:** Calculate estimated monthly loan installments.
+- **Interactive Dashboard:** Display applicant verification, risk assessment, and decision results.
 
-## EMI Calculator
-Calculates monthly installments based on user inputs (loan amount, interest rate, tenure).
+## Tech Stack
 
-## OCR with Tesseract & Poppler
-Extracts text from uploaded documents (PDFs/images).
+| Category | Technologies |
+|---|---|
+| Programming | Python |
+| UI | Streamlit |
+| Machine Learning | Scikit-learn, Gradient Boosting |
+| AI Workflow | LangChain, LangGraph |
+| Vector Search | FAISS |
+| Document OCR | Tesseract, Pytesseract |
+| PDF Processing | pdf2image, Poppler |
+| Data Processing | Pandas, NumPy |
 
-Uses pytesseract and pdf2image for seamless text extraction.
+## System Workflow
 
-## Prediction Logic
-A dummy credit scoring model is used, which approves loans based on:
-CIBIL Score ≥ 700
-Loan-to-income ratio < 70%
-This can easily be replaced with a real ML model for production use.
+1. Enter applicant and loan details.
+2. Upload supporting documents.
+3. Extract document text using OCR.
+4. Verify applicant information against extracted details.
+5. Predict credit risk using the trained ML model.
+6. Process the results through the LangGraph underwriting workflow.
+7. Display the final decision and supporting information.
+8. Use the loan policy chatbot to query policy documents.
 
-## Installation
-git clone https://github.com/your-username/ai-credit-underwriting.git
-cd ai-credit-underwriting
+## Project Structure
+
+```text
+AI-Credit-Underwriting-System/
+│
+├── app.py
+├── train_model.py
+├── create_faiss.py
+├── rag_helper.py
+├── underwriting_graph.py
+├── credit_model.pkl
+├── feature_columns.pkl
+├── loan_policies.txt
+├── loan_faiss/
+│   ├── index.faiss
+│   └── index.pkl
+├── requirements.txt
+├── packages.txt
+└── .gitignore
+```
+
+## Installation & Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Anjali-27066/AI-Credit-Underwriting-System.git
+cd AI-Credit-Underwriting-System
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv venv
+```
+
+Activate it on Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+### 3. Install dependencies
+
+```bash
 pip install -r requirements.txt
-🖥 Run the App
+```
+
+### 4. Install OCR dependencies
+
+Install Tesseract OCR and Poppler for PDF text extraction. Configure their executable paths according to your operating system.
+
+### 5. Run the application
+
+```bash
 streamlit run app.py
-##  Requirements
-Python 3.8+
-Streamlit
-PyTesseract
-Poppler (for PDF OCR)
-Pillow
-pandas
-uuid
-pdf2image
+```
 
-## Simulated Email System
-For each loan decision, a simulated email is displayed using Streamlit's st.info() for demonstration purposes.
+## Disclaimer
 
-## Future Enhancements
-Integrate real ML model for credit risk prediction
+This project is developed for educational and demonstration purposes. Credit risk predictions and underwriting decisions are simulated and should not be used as the sole basis for real-world financial decisions.
 
-Add user authentication
+## Future Improvements
 
-Use Twilio/SendGrid for real SMS/Email delivery
-
-Save user data to a database (e.g., PostgreSQL or Firebase)
-
-Admin dashboard for loan officer reviews
+- Deploy the application to a cloud platform.
+- Improve model evaluation and validation.
+- Add explainability for credit risk predictions.
+- Enhance document verification and fraud detection.
+- Improve handling of OCR errors and low-confidence extractions.
