@@ -1,0 +1,21 @@
+[PERSONAL_LOAN]
+
+Minimum CIBIL Score: 700
+Maximum Loan Amount: ₹25,00,000
+Maximum Tenure: 60 Months
+
+
+[HOME_LOAN]
+
+Minimum CIBIL Score: 750
+Maximum Tenure: 360 Months
+
+
+[BUSINESS_LOAN]
+
+Minimum Annual Income: ₹5,00,000
+
+
+[CREDIT_RISK]
+
+Applicants with previous defaults may require manual review.

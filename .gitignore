@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# Windows OCR binaries and libraries
+*.exe
+*.dll
+*.html
+
+# OCR language data (installed separately on deployment)
+tessdata/
+
+# Local training dataset
+credit_risk_dataset.csv
+
+# Local temporary files
+*.tmp
