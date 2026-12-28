@@ -1,11 +1,12 @@
+
 streamlit
-pandas
-numpy
+pandas==2.2.3
+numpy==1.26.4
 pillow
 pytesseract
 pdf2image
-joblib
-scikit-learn
+joblib==1.4.2
+scikit-learn==1.5.2
 langchain-community
 langgraph
 faiss-cpu
